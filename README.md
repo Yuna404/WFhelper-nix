@@ -1,4 +1,4 @@
-# wfhelper-nix
+# WFhelper-nix
 
 Nix package for [WFHelper](https://github.com/WFHelper/WFHelper), an unofficial Warframe companion app, based on the official AppImage (not built from source).
 
@@ -7,14 +7,14 @@ A GitHub Action checks for a new release every 6 hours, bumps the version and ha
 ## Try it without installing
 
 ```sh
-nix run github:Yuna404/wfhelper-nix
+nix run github:Yuna404/WFhelper-nix
 ```
 
 ## Install on NixOS (flake)
 
 ```nix
 {
-  inputs.wfhelper-nix.url = "github:Yuna404/wfhelper-nix";
+  inputs.wfhelper-nix.url = "github:Yuna404/WFhelper-nix";
   inputs.wfhelper-nix.inputs.nixpkgs.follows = "nixpkgs";
 }
 ```
