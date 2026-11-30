@@ -1,7 +1,11 @@
 { lib
+, stdenvNoCC
 , appimageTools
 , fetchurl
+, glibc
 , makeDesktopItem
+, makeWrapper
+, patchelf
 }:
 
 let
@@ -15,36 +19,51 @@ let
 
   extracted = appimageTools.extract { inherit pname version src; };
 
+  # Keep the AppImage's library set without running its Bubblewrap launcher.
+  runtime = appimageTools.wrapType2 {
+    inherit pname version src;
+    extraPkgs = pkgs: with pkgs; [
+      libxkbcommon
+      libGL
+      vulkan-loader
+      wayland
+      libsecret
+    ];
+  };
+  runtimeLibs = "${runtime.fhsenv}/usr/lib64";
+  interpreter = "${lib.getLib glibc}/lib/ld-linux-x86-64.so.2";
+
   desktopItem = makeDesktopItem {
     name = pname;
     desktopName = "WFHelper";
     comment = "Warframe companion: inventory, foundry, relic and riven scanning, market orders";
-    exec = "${pname} --no-sandbox %U";
+    exec = "${pname} %U";
     icon = pname;
     terminal = false;
     categories = [ "Utility" "Game" ];
     startupWMClass = "wfhelper";
   };
 in
-appimageTools.wrapType2 {
-  inherit pname version src;
+stdenvNoCC.mkDerivation {
+  inherit pname version;
 
-  # WFHelper lit la mémoire du jeu : pas d'isolation des PIDs
-  unsharePid = false;
-  unshareUser = false;
-  unshareIpc = false;
-  unshareUts = false;
-  unshareCgroup = false;
+  dontUnpack = true;
+  dontPatchELF = true;
+  dontStrip = true;
+  nativeBuildInputs = [ makeWrapper patchelf ];
 
-  extraPkgs = pkgs: with pkgs; [
-    libxkbcommon
-    libGL
-    vulkan-loader
-    wayland
-    libsecret
-  ];
+  installPhase = ''
+    runHook preInstall
 
-  extraInstallCommands = ''
+    app="$out/libexec/${pname}"
+    mkdir -p "$out/bin" "$out/libexec"
+    cp -R ${extracted} "$app"
+    chmod u+w "$app/wfhelper" "$app/chrome_crashpad_handler"
+    patchelf --set-interpreter ${interpreter} "$app/wfhelper"
+    patchelf --set-interpreter ${interpreter} "$app/chrome_crashpad_handler"
+    makeWrapper "$app/wfhelper" "$out/bin/${pname}" \
+      --prefix LD_LIBRARY_PATH : "$app:$app/usr/lib:${runtimeLibs}"
+
     install -Dm444 ${desktopItem}/share/applications/*.desktop \
       -t $out/share/applications
 
@@ -55,6 +74,16 @@ appimageTools.wrapType2 {
     if [ -n "$icon" ]; then
       install -Dm444 "$icon" $out/share/pixmaps/${pname}.png
     fi
+
+    runHook postInstall
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    app="$out/libexec/${pname}"
+    ${interpreter} --library-path "$app:$app/usr/lib:${runtimeLibs}" --list "$app/wfhelper"
+    runHook postInstallCheck
   '';
 
   meta = {

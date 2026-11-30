@@ -87,4 +87,5 @@ sudo nixos-rebuild switch --flake .#myhost
 ## Notes
 
 - Linux `x86_64` only
+- The package launches WFHelper natively. The AppImage's Bubblewrap wrapper can block live sync even when `kernel.yama.ptrace_scope` is already `0`.
 - See the [upstream README](https://github.com/WFHelper/WFHelper#linux-requirements) for other Linux requirements (screen capture portals, keyring, Wayland)
