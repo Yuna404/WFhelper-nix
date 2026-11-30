@@ -29,6 +29,13 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
+  # WFHelper lit la mémoire du jeu : pas d'isolation des PIDs
+  unsharePid = false;
+  unshareUser = false;
+  unshareIpc = false;
+  unshareUts = false;
+  unshareCgroup = false;
+
   extraPkgs = pkgs: with pkgs; [
     libxkbcommon
     libGL
