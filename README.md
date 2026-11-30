@@ -60,7 +60,7 @@ If you don't want to change `ptrace_scope`, skip the module and install only the
 { inputs, pkgs, ... }:
 {
   environment.systemPackages = [
-    inputs.wfhelper-nix.packages.${pkgs.system}.default
+    inputs.wfhelper-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
 ```

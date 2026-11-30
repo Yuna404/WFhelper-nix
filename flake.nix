@@ -33,7 +33,7 @@
           lib.mkEnableOption "WFHelper (installs the package and allows reading Warframe's memory)";
 
         config = lib.mkIf config.programs.wfhelper.enable {
-          environment.systemPackages = [ self.packages.${pkgs.system}.default ];
+          environment.systemPackages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ];
           boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
         };
       };
