@@ -27,5 +27,15 @@
       overlays.default = final: prev: {
         wfhelper = final.callPackage ./nix/package.nix { };
       };
+
+      nixosModules.default = { config, lib, pkgs, ... }: {
+        options.programs.wfhelper.enable =
+          lib.mkEnableOption "WFHelper (installs the package and allows reading Warframe's memory)";
+
+        config = lib.mkIf config.programs.wfhelper.enable {
+          environment.systemPackages = [ self.packages.${pkgs.system}.default ];
+          boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
+        };
+      };
     };
 }
